@@ -1,1 +1,80 @@
-
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lucky World Casino</title>
+<style>
+:root{--bg:#090b12;--panel:#141824;--panel2:#1b2130;--gold:#e7bd62;--muted:#9aa3b5;--line:#2b3242;--white:#f6f4ee}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#3b2b18 0,#111522 38%,var(--bg) 75%);color:var(--white);font:15px Inter,Arial,sans-serif;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px max(5%,calc((100% - 1120px)/2));border-bottom:1px solid #ffffff14;background:#090b12bb;position:sticky;top:0;backdrop-filter:blur(12px);z-index:2}
+.brand{font-weight:900;letter-spacing:2px;color:var(--gold)}.brand span{color:white}.wrap{max-width:1120px;margin:auto;padding:34px 20px}
+.hero{text-align:center;padding:42px 12px 30px}.eyebrow{color:var(--gold);letter-spacing:4px;font-size:11px;font-weight:800}.hero h1{font-size:clamp(34px,7vw,62px);margin:12px 0;background:linear-gradient(90deg,#fff,#e7bd62);background-clip:text;color:transparent}.hero p{color:var(--muted);max-width:620px;margin:auto;line-height:1.6}
+.panel{background:linear-gradient(145deg,#191f2d,#10141e);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 55px #0005}.login{max-width:420px;margin:20px auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.stat{font-size:28px;color:var(--gold);font-weight:800}
+label{display:block;color:var(--muted);font-size:12px;margin:14px 0 6px}input,select{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:#0c1019;color:white;outline:none}button{border:0;border-radius:10px;padding:12px 16px;background:linear-gradient(135deg,#f2d486,#b98735);color:#17120a;font-weight:800;cursor:pointer}button.secondary{background:#293246;color:white;border:1px solid #3b465d}button.danger{background:#6f2d37;color:white}button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.muted{color:var(--muted)}.hidden{display:none!important}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.pill{border:1px solid #6e592f;color:var(--gold);padding:6px 10px;border-radius:99px;font-size:11px;text-transform:uppercase;letter-spacing:1px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:600}.game{min-height:150px;display:flex;flex-direction:column;justify-content:space-between}.game .emoji{font-size:38px}.notice{padding:12px;border-radius:10px;background:#282219;color:#f1d58f;margin:12px 0;font-size:13px}.error{color:#ff9c9c}.success{color:#a6e7bd}.small{font-size:12px}
+@media(max-width:600px){header{padding:15px 18px}.wrap{padding:22px 14px}.panel{padding:17px}th,td{font-size:11px;padding:9px 5px}}
+</style>
+</head>
+<body>
+<header><div class="brand">LUCKY <span>WORLD</span></div><div id="headerRight" class="muted small">VIRTUAL PLAY • NO CASH VALUE</div></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">VIRTUAL CASINO & GAMES</div><h1>Play for Fun. Play Fair.</h1><p>A private members-only gaming lounge with virtual credits. No deposits, cash withdrawals, or real-money prizes.</p></section>
+<section id="loginView" class="panel login">
+<h2>Member Sign In</h2><p class="muted small">Accounts are created by authorized platform staff only.</p>
+<label>Username</label><input id="loginUser" autocomplete="username" placeholder="Your username">
+<label>Password</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="Your password">
+<div class="actions"><button onclick="login()">Sign In</button></div><p id="loginMsg" class="small"></p>
+</section>
+<section id="appView" class="hidden">
+<div class="topline"><div><div class="muted small">WELCOME BACK</div><h2 id="welcome" style="margin:5px 0">Member</h2><span id="role" class="pill"></span></div><button class="secondary" onclick="logout()">Sign Out</button></div>
+<div class="grid" style="margin:18px 0">
+<div class="panel"><div class="muted small">YOUR VIRTUAL BALANCE</div><div class="stat" id="balance">0</div><div class="muted small">Virtual credits • No cash value</div></div>
+<div class="panel"><div class="muted small">ACCOUNT TYPE</div><div class="stat" id="roleStat" style="font-size:22px">PLAYER</div><div class="muted small">Your access is controlled by your role.</div></div>
+</div>
+<section id="staffPanel" class="panel hidden">
+<div class="topline"><h2>Management Console</h2><span class="pill">Authorized staff</span></div>
+<div class="grid">
+<div><h3>Create Account</h3><label>Username</label><input id="newUser" placeholder="3–24 characters"><label>Temporary password (12+ characters)</label><input id="newPass" type="password" placeholder="Strong password"><label>Account role</label><select id="newRole"></select><div class="actions"><button onclick="createUser()">Create Account</button></div><p id="createMsg" class="small"></p></div>
+<div><h3>Adjust Player Credits</h3><label>Player account</label><select id="targetUser"><option value="">Load accounts first</option></select><label>Action</label><select id="creditAction"><option value="credit">Add credits</option><option value="debit">Deduct credits</option></select><label>Amount</label><input id="creditAmount" type="number" min="1" step="1" placeholder="Example: 500"><label>Reason (optional)</label><input id="creditNote" maxlength="160" placeholder="Adjustment note"><div class="actions"><button onclick="adjustCredits()">Apply Change</button><button class="secondary" onclick="loadUsers()">Refresh</button></div><p id="creditMsg" class="small"></p></div>
+</div>
+<h3>Accounts You Manage</h3><div style="overflow:auto"><table><thead><tr><th>USERNAME</th><th>ROLE</th><th>BALANCE</th><th>STATUS</th></tr></thead><tbody id="usersTable"><tr><td colspan="4" class="muted">No accounts loaded.</td></tr></tbody></table></div>
+</section>
+<section id="playerPanel" class="hidden">
+<h2>Games Lounge</h2><div class="notice">Demo area: games use virtual credits only. No cash value, deposits, transfers, or withdrawals.</div>
+<div class="grid">
+<div class="panel game"><div><div class="emoji">🎰</div><h3>Lucky Slots</h3><p class="muted small">A simple entertainment demo. Game rounds are not connected to real prizes.</p></div><button class="secondary" onclick="demoGame('slots')">Open Demo</button></div>
+<div class="panel game"><div><div class="emoji">🎲</div><h3>Dice Room</h3><p class="muted small">Try a virtual dice roll for fun.</p></div><button class="secondary" onclick="demoGame('dice')">Open Demo</button></div>
+<div class="panel game"><div><div class="emoji">🃏</div><h3>Card Table</h3><p class="muted small">Card-game experience coming in the next build.</p></div><button class="secondary" onclick="demoGame('cards')">Coming Soon</button></div>
+</div><p id="gameMsg" class="small"></p></section>
+</section>
+</main>
+<script>
+let token=localStorage.getItem("lwc_token"), me=null, users=[];
+const $=id=>document.getElementById(id);
+async function api(path,method="GET",body=null){
+ const r=await fetch("/api"+path,{method,headers:{"content-type":"application/json",...(token?{authorization:"Bearer "+token}:{})},...(body?{body:JSON.stringify(body)}:{})});
+ const data=await r.json().catch(()=>({error:"Unexpected server response"}));
+ if(!r.ok) throw new Error(data.error||"Request failed"); return data;
+}
+function msg(id,text,kind=""){ $(id).textContent=text; $(id).className="small "+kind; }
+async function login(){try{const d=await api("/login","POST",{username:$("loginUser").value.trim(),password:$("loginPass").value});token=d.token;localStorage.setItem("lwc_token",token);await showApp();}catch(e){msg("loginMsg",e.message,"error")}}
+function logout(){token=null;me=null;localStorage.removeItem("lwc_token");$("appView").classList.add("hidden");$("loginView").classList.remove("hidden");$("loginPass").value=""}
+async function showApp(){
+ me=await api("/me");$("loginView").classList.add("hidden");$("appView").classList.remove("hidden");
+ $("welcome").textContent=me.username;$("role").textContent=me.role.replace("_"," ");$("roleStat").textContent=me.role.replace("_"," ").toUpperCase();$("balance").textContent=Number(me.balance).toLocaleString();
+ const staff=["super_admin","admin","sub_admin"].includes(me.role);
+ $("staffPanel").classList.toggle("hidden",!staff);$("playerPanel").classList.toggle("hidden",staff);
+ if(staff){let roles=me.role==="super_admin"?["admin","sub_admin","player"]:me.role==="admin"?["sub_admin","player"]:["player"];
+ $("newRole").innerHTML=roles.map(x=>`<option value="${x}">${x.replace("_"," ")}</option>`).join("");await loadUsers();}
+}
+async function loadUsers(){
+ try{users=await api("/users");$("usersTable").innerHTML=users.map(u=>`<tr><td>${escapeHtml(u.username)}</td><td>${u.role.replace("_"," ")}</td><td>${Number(u.balance).toLocaleString()}</td><td>${u.status}</td></tr>`).join("")||'<tr><td colspan="4">No accounts yet.</td></tr>';
+ const players=users.filter(u=>u.role==="player");$("targetUser").innerHTML='<option value="">Select player</option>'+players.map(u=>`<option value="${u.id}">${escapeHtml(u.username)} (${u.balance})</option>`).join("");
+ }catch(e){msg("createMsg",e.message,"error")}
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function createUser(){try{const d=await api("/users","POST",{username:$("newUser").value.trim(),password:$("newPass").value,role:$("newRole").value});msg("createMsg",`Created ${d.username} (${d.role}).`,"success");$("newUser").value="";$("newPass").value="";await loadUsers()}catch(e){msg("createMsg",e.message,"error")}}
+async function adjustCredits(){try{const id=$("targetUser").value,amount=Number($("creditAmount").value);if(!id)throw new Error("Choose a player account.");const d=await api(`/users/${id}/credits`,"POST",{action:$("creditAction").value,amount,note:$("creditNote").value});msg("creditMsg",`Balance updated. New balance: ${d.balance.toLocaleString()}`,"success");await loadUsers()}catch(e){msg("creditMsg",e.message,"error")}}
+function demoGame(which){msg("gameMsg",which==="cards"?"Card games are planned for a later release.":`The ${which} demo screen is being prepared. Your balance is not changed in this preview.`,"")}
+(async()=>{if(token){try{await showApp()}catch{logout()}}})();
+</script>
+</body></html>
