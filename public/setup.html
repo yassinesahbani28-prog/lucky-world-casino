@@ -1,1 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lucky World Casino - Setup</title>
+<style>
+body{margin:0;background:#101010;color:#fff;font-family:Arial,sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh}
+.box{background:#1d1d1d;padding:25px;border-radius:14px;width:90%;max-width:400px}
+h2{color:#e7bd55;text-align:center}
+input{width:100%;padding:13px;margin:8px 0;box-sizing:border-box;border:1px solid #555;border-radius:7px;background:#292929;color:white}
+button{width:100%;padding:14px;background:#d5a83d;color:#111;font-weight:bold;border:0;border-radius:7px;margin-top:12px}
+#result{margin-top:15px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>Lucky World Casino</h2>
+<p>Create the Super Admin account</p>
 
+<form id="setupForm">
+<input id="key" type="password" placeholder="Bootstrap Key" required>
+<input id="username" placeholder="Username" minlength="3" maxlength="24" required>
+<input id="password" type="password" placeholder="Password (12 characters minimum)" minlength="12" required>
+<button type="submit">Create Super Admin</button>
+</form>
+
+<div id="result"></div>
+</div>
+
+<script>
+document.getElementById("setupForm").addEventListener("submit",async function(e){
+e.preventDefault();
+
+const result=document.getElementById("result");
+result.textContent="Creating account...";
+
+try{
+const response=await fetch("/api/bootstrap",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+bootstrapKey:document.getElementById("key").value,
+username:document.getElementById("username").value,
+password:document.getElementById("password").value
+})
+});
+
+const data=await response.json();
+
+if(response.ok){
+result.textContent="Success! Super Admin created. You can now return to the main page and sign in.";
+document.getElementById("setupForm").reset();
+}else{
+result.textContent=data.error || "Setup failed.";
+}
+}catch(error){
+result.textContent="Connection error. Please try again.";
+}
+});
+</script>
+</body>
+</html>
