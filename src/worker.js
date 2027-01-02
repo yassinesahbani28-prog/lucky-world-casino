@@ -202,9 +202,7 @@ async function handle(req, env) {
 
   return json({error:"Not found."},404);
 }
-export default { async fetch(req, env) {
-  try { return await handle(req,env); }
-  export default {
+export default {
   async fetch(req, env) {
     try {
       return await handle(req, env);
@@ -214,4 +212,3 @@ export default { async fetch(req, env) {
     }
   }
 };
-}};
