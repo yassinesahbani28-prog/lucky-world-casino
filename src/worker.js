@@ -81,7 +81,26 @@ async function handle(req, env) {
   const path = url.pathname;
 
   if (!path.startsWith("/api/")) return env.ASSETS.fetch(req);
-  if (path === "/api/health") return json({ok:true, service:"Lucky World Casino API"});
+  if (path === "/api/health") {
+  try {
+    const test = await env.DB.prepare(
+      "SELECT COUNT(*) AS total FROM users"
+    ).first();
+
+    return json({
+      ok: true,
+      database: "connected",
+      usersTable: "found",
+      totalUsers: test.total
+    });
+  } catch (e) {
+    console.error("Database test failed:", e?.stack || e);
+    return json({
+      ok: false,
+      database: "error"
+    }, 500);
+  }
+}
 
   if (path === "/api/bootstrap" && req.method === "POST") {
     if (!env.BOOTSTRAP_KEY || !env.JWT_SECRET) return json({error:"Server secrets are not configured."},500);
