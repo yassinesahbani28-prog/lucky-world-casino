@@ -204,5 +204,14 @@ async function handle(req, env) {
 }
 export default { async fetch(req, env) {
   try { return await handle(req,env); }
-  catch (e) { return json({error:"Server error. Check Worker logs."},500); }
+  export default {
+  async fetch(req, env) {
+    try {
+      return await handle(req, env);
+    } catch (e) {
+      console.error("Lucky World Casino error:", e?.stack || e);
+      return json({ error: "Server error. Check Worker logs." }, 500);
+    }
+  }
+};
 }};
