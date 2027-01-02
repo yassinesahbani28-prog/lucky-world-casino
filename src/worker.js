@@ -180,7 +180,7 @@ async function handle(req, env) {
       return json({error:"Enter a valid positive virtual-credit amount."},400);
     if (!(await isInTree(env.DB,actor,targetId))) return json({error:"This account is outside your management scope."},403);
     const target = await env.DB.prepare("SELECT id,balance,role FROM users WHERE id=?").bind(targetId).first();
-    if (!target || target.role !== "player") return json({error:"Only player accounts can receive balance adjustments."},400);
+    if (!target || ROLES.indexOf(target.role) <= ROLES.indexOf(actor.role)) return json({error:"You can only adjust accounts below your rank."},400);
     const delta = action === "credit" ? amount : -amount;
     const update = action === "credit"
       ? env.DB.prepare("UPDATE users SET balance=balance+? WHERE id=?").bind(amount,targetId)
